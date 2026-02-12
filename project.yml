@@ -1,7 +1,7 @@
 name: Coachy
 options:
   bundleIdPrefix: com.coachy
-  xcodeVersion: "15.0"
+  xcodeVersion: "14.0" # Force older format for compatibility
 targets:
   Coachy:
     type: application

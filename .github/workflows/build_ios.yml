@@ -19,6 +19,7 @@ jobs:
 
       - name: Generate Xcode Project (Xcodegen)
         run: |
+          cat project.yml # Debug: Check config content
           brew install xcodegen
           xcodegen generate
           ls -la
