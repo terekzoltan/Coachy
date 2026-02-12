@@ -1,6 +1,7 @@
 name: Coachy
 options:
   bundleIdPrefix: com.coachy
+  xcodeVersion: "15.0"
 targets:
   Coachy:
     type: application
