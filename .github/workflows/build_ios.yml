@@ -8,11 +8,28 @@ on:
 jobs:
   build:
     name: Build iOS App
-    runs-on: macos-13 # Use macOS 13 (Ventura) with Xcode 14 for older project format
+    runs-on: macos-14
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: List available Xcode versions
+        run: ls -la /Applications/Xcode*
+
+      - name: Select Xcode 14 (if available)
+        run: |
+          # Try to find and select Xcode 14.x
+          if [ -d "/Applications/Xcode_14.3.1.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_14.3.1.app
+          elif [ -d "/Applications/Xcode_14.2.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_14.2.app
+          elif [ -d "/Applications/Xcode_14.1.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_14.1.app
+          else
+            echo "No Xcode 14.x found, using default"
+          fi
+          xcodebuild -version
 
       - name: Generate Xcode Project (Xcodegen)
         run: |
