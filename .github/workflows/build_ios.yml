@@ -18,35 +18,10 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_15.4.app
 
       - name: Generate Xcode Project (Xcodegen)
-        # Mivel nincs .xcodeproj fájlunk, generálnunk kell egyet a mappastruktúrából!
-        # Ehhez a 'xcodegen' eszközt használjuk.
         run: |
           brew install xcodegen
-          
-          # Hozzunk létre egy project.yml fájlt dinamikusan
-          cat <<EOF > project.yml
-          name: Coachy
-          options:
-            bundleIdPrefix: com.coachy
-          targets:
-            Coachy:
-              type: application
-              platform: iOS
-              deploymentTarget: "17.0"
-              sources: [Coachy]
-              settings:
-                base:
-                  PRODUCT_BUNDLE_IDENTIFIER: com.example.Coachy
-                  INFOPLIST_FILE: Coachy/Info.plist
-                  IPHONEOS_DEPLOYMENT_TARGET: 17.0
-                  DEVELOPMENT_TEAM: "" # Üres, mert nincs team ID
-                  CODE_SIGN_IDENTITY: "" # Aláírás kikapcsolása
-                  CODE_SIGNING_REQUIRED: "NO" # Fontos!
-                  CODE_SIGNING_ALLOWED: "NO"
-          EOF
-          
           xcodegen generate
-          ls -la # Ellenőrzés
+          ls -la
 
       - name: Build App (Unsigned)
         # xcodebuild parancs futtatása aláírás nélkül
