@@ -1,0 +1,76 @@
+name: Build iOS App
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build iOS App
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '15.2' # Vagy a legújabb stabil, amit a GitHub támogat
+
+      - name: Generate Xcode Project (Xcodegen)
+        # Mivel nincs .xcodeproj fájlunk, generálnunk kell egyet a mappastruktúrából!
+        # Ehhez a 'xcodegen' eszközt használjuk.
+        run: |
+          brew install xcodegen
+          
+          # Hozzunk létre egy project.yml fájlt dinamikusan
+          cat <<EOF > project.yml
+          name: Coachy
+          options:
+            bundleIdPrefix: com.coachy
+          targets:
+            Coachy:
+              type: application
+              platform: iOS
+              deploymentTarget: "17.0"
+              sources: [Coachy]
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.example.Coachy
+                  INFOPLIST_FILE: Coachy/Info.plist
+                  IPHONEOS_DEPLOYMENT_TARGET: 17.0
+                  DEVELOPMENT_TEAM: "" # Üres, mert nincs team ID
+                  CODE_SIGN_IDENTITY: "" # Aláírás kikapcsolása
+                  CODE_SIGNING_REQUIRED: "NO" # Fontos!
+                  CODE_SIGNING_ALLOWED: "NO"
+          EOF
+          
+          xcodegen generate
+          ls -la # Ellenőrzés
+
+      - name: Build App (Unsigned)
+        # xcodebuild parancs futtatása aláírás nélkül
+        run: |
+          xcodebuild clean build \
+            -project Coachy.xcodeproj \
+            -scheme Coachy \
+            -destination "generic/platform=iOS" \
+            -configuration Release \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Create .ipa Payload
+        # Kézzel csomagoljuk össze az .app-ot .ipa fájllá
+        run: |
+          mkdir Payload
+          cp -r build/Release-iphoneos/Coachy.app Payload/
+          zip -r Coachy.ipa Payload
+
+      - name: Upload .ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Coachy-Unsigned-IPA
+          path: Coachy.ipa
