@@ -70,10 +70,6 @@ class WorkoutEngine: ObservableObject {
         if let plan = weeklyPlan,
            let todayPlan = plan.getDay(for: Date()) {
             plannedSession = todayPlan.plannedSession
-            category = todayPlan.plannedSession?.category ?? .fullBody
-        } else {
-            // Determine category from recent sessions (avoid same muscle group)
-            category = determineNextCategory(recentSessions: recentSessions, profile: profile)
         }
         
         // 7. Adjust intensity based on readiness
