@@ -5,7 +5,11 @@ import HealthKit
 class HealthKitManager: ObservableObject {
     let healthStore = HKHealthStore()
     
-    @Published var isAuthorized = false
+    @Published var isAuthorized: Bool = UserDefaults.standard.bool(forKey: "HealthKitAuthorized") {
+        didSet {
+            UserDefaults.standard.set(isAuthorized, forKey: "HealthKitAuthorized")
+        }
+    }
     @Published var authorizationStatus: HKAuthorizationStatus = .notDetermined
     @Published var lastError: String?
     

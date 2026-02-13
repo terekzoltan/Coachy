@@ -8,7 +8,7 @@ struct WeeklyPlanView: View {
     
     @StateObject private var llmService = LLMService()
     @State private var workoutEngine: WorkoutEngine?
-    @State private var isGenerating = false
+    @State private var editingDay: PlannedDay?
     
     var body: some View {
         NavigationStack {
@@ -17,7 +17,11 @@ struct WeeklyPlanView: View {
                     if let plan = plans.first {
                         PhaseIndicator(phase: plan.phase, reason: plan.phaseReason)
                         WeekOverview(plan: plan)
-                        ForEach(plan.days) { day in DayCard(day: day) }
+                        ForEach(plan.days) { day in 
+                            DayCard(day: day) {
+                                editingDay = day
+                            }
+                        }
                     } else {
                         EmptyPlanView(onGenerate: {
                             Task { await generateWeeklyPlan() }
@@ -27,6 +31,11 @@ struct WeeklyPlanView: View {
                 .padding()
             }
             .navigationTitle("Heti terv")
+            .sheet(item: $editingDay) { day in
+                if let plan = plans.first {
+                    EditDayView(plan: plan, dayId: day.id)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -124,6 +133,7 @@ struct WeekOverview: View {
 
 struct DayCard: View {
     let day: PlannedDay
+    var onEdit: () -> Void
     @State private var isExpanded = false
     
     var body: some View {
@@ -146,15 +156,32 @@ struct DayCard: View {
             }
             .buttonStyle(.plain)
             
-            if isExpanded, let session = day.plannedSession {
-                Divider()
-                ForEach(session.exercises) { ex in
-                    HStack {
-                        Text("•").foregroundColor(.orange)
-                        Text(ex.name).font(.subheadline)
-                        Spacer()
-                        Text("\(ex.targetSets)x\(ex.targetReps)").font(.caption).foregroundColor(.secondary)
+            if isExpanded {
+                if let session = day.plannedSession {
+                    Divider()
+                    ForEach(session.exercises) { ex in
+                        HStack {
+                            Text("•").foregroundColor(.orange)
+                            Text(ex.name).font(.subheadline)
+                            Spacer()
+                            Text("\(ex.targetSets)x\(ex.targetReps)").font(.caption).foregroundColor(.secondary)
+                        }
                     }
+                    
+                    Divider()
+                    
+                    Button(action: onEdit) {
+                        Label("Szerkesztés", systemImage: "pencil")
+                            .font(.subheadline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.orange)
+                } else if day.dayType == .rest {
+                     Text("Pihenőnap")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .italic()
                 }
             }
         }
