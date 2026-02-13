@@ -9,6 +9,7 @@ struct WeeklyPlanView: View {
     @StateObject private var llmService = LLMService()
     @State private var workoutEngine: WorkoutEngine?
     @State private var editingDay: PlannedDay?
+    @State private var isGenerating = false
     
     var body: some View {
         NavigationStack {

@@ -66,7 +66,6 @@ class WorkoutEngine: ObservableObject {
         
         // 6. Get planned session from weekly plan
         var plannedSession: PlannedSession?
-        var category: SessionCategory = .fullBody
         
         if let plan = weeklyPlan,
            let todayPlan = plan.getDay(for: Date()) {

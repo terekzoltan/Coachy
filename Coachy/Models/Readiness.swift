@@ -169,7 +169,7 @@ struct HealthMetricsSnapshot: Codable {
         }
         
         // HRV check
-        if let hrv = hrvSdnn, let trend = hrvTrend {
+        if let _ = hrvSdnn, let trend = hrvTrend {
             if trend == .falling {
                 modifier -= 10
             }

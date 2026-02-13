@@ -20,7 +20,7 @@ struct SessionView: View {
         self.onComplete = onComplete
         
         // Initialize session log
-        var log = SessionLog(sessionType: plannedSession.type, category: plannedSession.category)
+        let log = SessionLog(sessionType: plannedSession.type, category: plannedSession.category)
         log.exercises = plannedSession.exercises.map { planned in
             ExerciseLog(
                 name: planned.name,

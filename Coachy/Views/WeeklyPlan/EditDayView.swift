@@ -20,7 +20,7 @@ struct EditDayView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let index = dayIndex, let day = plan.days[index].plannedSession {
+                if let index = dayIndex, let _ = plan.days[index].plannedSession {
                     Section("Gyakorlatok") {
                         List {
                             ForEach($exercises) { $exercise in
