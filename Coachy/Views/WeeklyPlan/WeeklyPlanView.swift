@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct WeeklyPlanView: View {
-    @Query(sort: \WeeklyPlan.weekStart, order: .descending) private var plans: [WeeklyPlan]
+    @Query(sort: \WeeklyPlan.weekStart, order: .reverse) private var plans: [WeeklyPlan]
     @Query private var profiles: [UserProfile]
     @Environment(\.modelContext) private var modelContext
     

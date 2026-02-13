@@ -6,10 +6,13 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     
     @Query private var profiles: [UserProfile]
-    @Query(filter: #Predicate<ReadinessEntry> { entry in
-        entry.date > Date().addingTimeInterval(-86400)
-    }, sort: \ReadinessEntry.date, order: .reverse)
-    private var todayReadiness: [ReadinessEntry]
+    @Query(sort: \ReadinessEntry.date, order: .reverse)
+    private var allReadiness: [ReadinessEntry]
+    
+    private var todayReadiness: [ReadinessEntry] {
+        let cutoff = Date().addingTimeInterval(-86400)
+        return allReadiness.filter { $0.date > cutoff }
+    }
     
     @StateObject private var llmService = LLMService()
     @State private var workoutEngine: WorkoutEngine?

@@ -16,7 +16,7 @@ struct MockDataProvider {
         
         profile.primaryGoal = .muscleBuilding
         profile.targetDaysPerWeek = 4
-        profile.availableEquipment = [.dumbbells, .pullUpBar, .resistanceBands]
+        profile.availableEquipment = [.dumbbellLight, .pullupBar, .resistanceBand]
         profile.hasPoolAccess = false
         profile.hasOutdoorAccess = true
         profile.timePerSessionMin = 45
@@ -32,8 +32,8 @@ struct MockDataProvider {
         profile.injuries = [kneeInjury]
         
         profile.appleHealthEnabled = true
-        profile.coachTone = .motivating
-        profile.detailLevel = .balanced
+        profile.coachTone = .encouraging
+        profile.detailLevel = .detailed
         
         return profile
     }
@@ -53,8 +53,8 @@ struct MockDataProvider {
         
         // Add context
         entry.contextFactors = [
-            ContextFactor(type: .goodSleep, impact: 5),
-            ContextFactor(type: .lowStress, impact: 3)
+            ContextFactor(factor: "good_sleep", impact: 5, description: "Jó alvás"),
+            ContextFactor(factor: "low_stress", impact: 3, description: "Alacsony stressz")
         ]
         
         return entry
@@ -63,7 +63,7 @@ struct MockDataProvider {
     // MARK: - Session Log
     
     static func createMockSession() -> SessionLog {
-        var log = SessionLog(sessionType: .strength, category: .upperPull)
+        let log = SessionLog(sessionType: .strength, category: .upperPull)
         log.date = Date()
         log.startTime = Calendar.current.date(byAdding: .hour, value: -1, to: Date())!
         log.endTime = Date()
@@ -118,7 +118,7 @@ struct MockDataProvider {
         // Generate 7 days
         var days: [PlannedDay] = []
         let pattern: [DayType] = [.training, .training, .rest, .training, .training, .activeRecovery, .rest]
-        let categories: [SessionCategory] = [.upperPush, .lower, .rest, .upperPull, .fullBody, .stretch, .rest]
+        let categories: [SessionCategory] = [.upperPush, .lower, .stretch, .upperPull, .fullBody, .stretch, .stretch]
         
         for dayOffset in 0..<7 {
             guard let date = Calendar.current.date(byAdding: .day, value: dayOffset, to: weekStart) else { continue }
@@ -140,7 +140,7 @@ struct MockDataProvider {
                 )
             }
             
-            let day = PlannedDay(
+            var day = PlannedDay(
                 date: date,
                 dayType: dayType,
                 plannedSession: plannedSession
@@ -155,7 +155,6 @@ struct MockDataProvider {
         }
         
         plan.days = days
-        plan.completionRate = 0.75
         
         return plan
     }
