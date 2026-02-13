@@ -44,6 +44,7 @@ jobs:
             -scheme Coachy \
             -destination "generic/platform=iOS" \
             -configuration Release \
+            -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
@@ -52,7 +53,7 @@ jobs:
         # Kézzel csomagoljuk össze az .app-ot .ipa fájllá
         run: |
           mkdir Payload
-          cp -r build/Release-iphoneos/Coachy.app Payload/
+          cp -r build/Build/Products/Release-iphoneos/Coachy.app Payload/
           zip -r Coachy.ipa Payload
 
       - name: Upload .ipa Artifact
