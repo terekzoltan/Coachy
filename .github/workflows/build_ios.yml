@@ -17,17 +17,12 @@ jobs:
       - name: List available Xcode versions
         run: ls -la /Applications/Xcode*
 
-      - name: Select Xcode 14 (if available)
+      - name: Select Xcode 15.4
         run: |
-          # Try to find and select Xcode 14.x
-          if [ -d "/Applications/Xcode_14.3.1.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_14.3.1.app
-          elif [ -d "/Applications/Xcode_14.2.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_14.2.app
-          elif [ -d "/Applications/Xcode_14.1.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_14.1.app
+          if [ -d "/Applications/Xcode_15.4.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_15.4.app
           else
-            echo "No Xcode 14.x found, using default"
+            echo "Xcode 15.4 not found at expected path. Using default:"
           fi
           xcodebuild -version
 
