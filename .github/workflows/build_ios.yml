@@ -8,7 +8,7 @@ on:
 jobs:
   build:
     name: Build iOS App
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: Checkout repository
@@ -17,12 +17,15 @@ jobs:
       - name: List available Xcode versions
         run: ls -la /Applications/Xcode*
 
-      - name: Select Xcode 15.4
+      - name: Select Xcode 16
         run: |
-          if [ -d "/Applications/Xcode_15.4.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_15.4.app
+          # macos-15 ships with Xcode 16.x which supports project format 77
+          XCODE_16=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE_16" ]; then
+            echo "Selecting $XCODE_16"
+            sudo xcode-select -s "$XCODE_16"
           else
-            echo "Xcode 15.4 not found at expected path. Using default:"
+            echo "No Xcode 16 found, using default:"
           fi
           xcodebuild -version
 
